@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#172c26" />
+  <title>¿A qué vamos a jugar? — Cuatro juegos para descubrir</title>
+  <style>
+    :root {
+      --ink: #1c2924;
+      --muted: #69766f;
+      --paper: #f4f1e9;
+      --paper-2: #ebe6da;
+      --forest: #18372e;
+      --forest-2: #274d3f;
+      --gold: #d7ad62;
+      --line: rgba(28, 41, 36, .14);
+      --white: #fffdf8;
+      --shadow: 0 22px 60px rgba(20, 35, 29, .12);
+      --radius: 24px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+    button, a { font: inherit; }
+    a { color: inherit; }
+    button { cursor: pointer; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      padding: 13px clamp(18px, 4vw, 58px);
+      color: #f8f5ed; background: rgba(22, 43, 36, .96);
+      backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255,255,255,.12);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; white-space: nowrap; }
+    .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid rgba(255,255,255,.5); border-radius: 11px; color: var(--gold); font-family: Georgia, serif; font-size: 19px; }
+    .brand-name { font-size: 12px; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; }
+    .top-nav { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .top-nav a { padding: 8px 11px; border-radius: 999px; color: rgba(255,255,255,.72); text-decoration: none; font-size: 12px; transition: .2s ease; }
+    .top-nav a:hover, .top-nav a.active { color: #fff; background: rgba(255,255,255,.13); }
+    .progress-wrap { display: flex; align-items: center; gap: 10px; min-width: 112px; justify-content: flex-end; }
+    .progress-track { width: 70px; height: 4px; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.2); }
+    .progress-fill { width: 0%; height: 100%; background: var(--gold); transition: width .25s ease; }
+    .progress-label { color: rgba(255,255,255,.72); font-size: 11px; font-variant-numeric: tabular-nums; }
+    main { overflow: hidden; }
+    .hero {
+      position: relative; min-height: 650px; display: grid; align-items: center;
+      padding: 76px clamp(22px, 7vw, 100px) 88px; color: #fffaf0;
+      background: radial-gradient(circle at 75% 25%, rgba(212,173,98,.22), transparent 27%), linear-gradient(135deg, #142a23 0%, #214638 62%, #152c25 100%);
+      isolation: isolate;
+    }
+    .hero::before, .hero::after { content: ""; position: absolute; border: 1px solid rgba(255,255,255,.08); border-radius: 50%; z-index: -1; }
+    .hero::before { width: 660px; height: 660px; right: -160px; top: -190px; }
+    .hero::after { width: 460px; height: 460px; right: -60px; top: -90px; }
+    .hero-inner { width: min(1200px, 100%); margin: 0 auto; display: grid; grid-template-columns: 1.02fr .98fr; align-items: center; gap: clamp(34px, 6vw, 84px); }
+    .eyebrow { display: inline-flex; gap: 9px; align-items: center; text-transform: uppercase; letter-spacing: .18em; font-size: 10px; font-weight: 800; color: var(--gold); }
+    .eyebrow::before { content: ""; width: 24px; height: 1px; background: currentColor; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin: 22px 0 18px; max-width: 660px; font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-size: clamp(48px, 7vw, 86px); line-height: .98; letter-spacing: -.045em; }
+    .hero-copy { max-width: 520px; color: rgba(255,250,240,.76); font-size: 16px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .btn { display: inline-flex; justify-content: center; align-items: center; gap: 10px; min-height: 46px; padding: 0 19px; border: 1px solid transparent; border-radius: 999px; text-decoration: none; font-size: 13px; font-weight: 750; transition: transform .2s ease, background .2s ease, border .2s ease; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-gold { background: var(--gold); color: #1f2d26; }
+    .btn-outline { color: #fff; border-color: rgba(255,255,255,.35); background: rgba(255,255,255,.06); }
+    .hero-art { position: relative; min-height: 450px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; transform: rotate(1.5deg); }
+    .hero-tile { overflow: hidden; position: relative; border: 1px solid rgba(255,255,255,.22); border-radius: 20px; box-shadow: 0 20px 45px rgba(0,0,0,.22); background: #304c40; }
+    .hero-tile img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .65s ease; }
+    .hero-tile:hover img { transform: scale(1.05); }
+    .hero-tile::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgba(0,0,0,.55)); pointer-events: none; }
+    .hero-tile span { position: absolute; left: 16px; bottom: 13px; z-index: 1; color: #fff; font-family: Georgia, serif; font-size: 20px; }
+    .hero-note { position: absolute; right: -18px; bottom: -24px; padding: 13px 17px; border-radius: 14px; background: var(--gold); color: #24352d; font-size: 11px; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 12px 30px rgba(0,0,0,.2); }
+    .intro-strip { display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; padding: 18px 20px; background: #e9e3d6; color: #5f6b63; font-size: 11px; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; }
+    .intro-strip span { display: inline-flex; align-items: center; gap: 8px; }
+    .intro-strip i { width: 5px; height: 5px; display: inline-block; border-radius: 50%; background: #bd9550; }
+    .game-section { padding: 92px clamp(20px, 6vw, 86px); scroll-margin-top: 72px; position: relative; }
+    .game-section:nth-of-type(even) { background: #eee9df; }
+    .section-inner { width: min(1240px, 100%); margin: 0 auto; }
+    .game-head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px; margin-bottom: 34px; }
+    .game-number { display: block; margin-bottom: 9px; color: #9b7840; font-size: 11px; font-weight: 900; letter-spacing: .19em; text-transform: uppercase; }
+    .game-head h2 { margin: 0; font-family: Georgia, serif; font-size: clamp(38px, 5vw, 64px); font-weight: 500; line-height: 1.02; letter-spacing: -.04em; }
+    .experience-tag { max-width: 265px; padding: 11px 16px; border: 1px solid rgba(31,46,39,.18); border-radius: 999px; color: #315546; font-size: 12px; font-weight: 800; text-align: center; }
+    .game-hero { display: grid; grid-template-columns: 1.06fr .94fr; gap: 28px; align-items: stretch; }
+    .main-photo { min-height: 435px; overflow: hidden; position: relative; border-radius: var(--radius); background: linear-gradient(135deg,#d8d0c0,#9eaa9c); box-shadow: var(--shadow); }
+    .main-photo img { width: 100%; height: 100%; min-height: 435px; object-fit: cover; display: block; transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+    .main-photo:hover img { transform: scale(1.035); }
+    .photo-caption { position: absolute; bottom: 18px; left: 18px; padding: 8px 12px; border-radius: 99px; color: #fff; background: rgba(22,37,30,.68); backdrop-filter: blur(8px); font-size: 10px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .photo-fallback { display: none; position: absolute; inset: 0; place-items: center; padding: 30px; text-align: center; color: rgba(26,44,35,.75); background: repeating-linear-gradient(135deg,#e2dccf,#e2dccf 12px,#d8d1c2 12px,#d8d1c2 24px); font-family: Georgia,serif; font-size: 24px; }
+    .game-intro { display: flex; flex-direction: column; justify-content: space-between; padding: 28px 0 8px; }
+    .game-intro .lead { max-width: 570px; margin-bottom: 26px; color: #425148; font-family: Georgia, serif; font-size: clamp(21px, 2.4vw, 29px); line-height: 1.35; }
+    .metric-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 20px; }
+    .metric { padding: 18px; border: 1px solid var(--line); border-radius: 17px; background: rgba(255,253,248,.67); }
+    .metric-label { display: block; margin-bottom: 6px; color: #768079; font-size: 10px; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
+    .metric-value { display: block; font-family: Georgia, serif; font-size: 30px; line-height: 1.05; }
+    .metric-sub { display: block; margin-top: 7px; color: #778078; font-size: 11px; }
+    .weightbar { display: flex; gap: 4px; margin-top: 10px; }
+    .weightbar span { height: 5px; flex: 1; border-radius: 9px; background: #deddd4; }
+    .weightbar span.on { background: #bd9651; }
+    .metric-explain { margin: 0; color: #66736a; font-size: 12px; }
+    .video-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 6px; }
+    .video-btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 15px; border: 0; border-radius: 999px; color: white; background: var(--forest); text-decoration: none; font-size: 12px; font-weight: 800; transition: .2s ease; }
+    .video-btn:hover { background: #315a49; transform: translateY(-2px); }
+    .video-btn.secondary { color: var(--forest); border: 1px solid rgba(24,55,46,.25); background: transparent; }
+    .video-btn.secondary:hover { background: rgba(24,55,46,.08); }
+    .story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 30px; }
+    .story-card { padding: 25px 27px; border: 1px solid var(--line); border-radius: 20px; background: rgba(255,253,248,.74); }
+    .story-card h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 13px; font-family: Georgia, serif; font-weight: 500; font-size: 25px; }
+    .story-card h3 .icon { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; color: #47644e; background: #e4e8dc; font-family: sans-serif; font-size: 15px; }
+    .story-card p { margin-bottom: 0; color: #526057; font-size: 14px; }
+    .story-card ul { margin: 0; padding-left: 18px; color: #526057; font-size: 14px; }
+    .story-card li { padding: 3px 0; }
+    .story-card.challenge { background: #f1e9da; border-color: rgba(171,132,67,.22); }
+    .story-card.challenge h3 .icon { color: #875e2c; background: #f0dfc1; }
+    .story-card.wide { grid-column: 1 / -1; }
+    .winter-differences { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .winter-differences div { padding: 12px 13px; border-radius: 13px; background: rgba(255,255,255,.66); color: #536158; font-size: 12px; }
+    .winter-differences strong { display: block; color: #263f34; margin-bottom: 3px; }
+    .gallery-block { margin-top: 44px; }
+    .gallery-header { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 17px; }
+    .gallery-header h3 { margin: 0; font-family: Georgia, serif; font-size: 29px; font-weight: 500; }
+    .gallery-header p { margin: 0; color: var(--muted); font-size: 12px; }
+    .gallery-layout { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(190px,.65fr); gap: 14px; }
+    .gallery-main { position: relative; min-height: 365px; overflow: hidden; border-radius: 20px; background: #ddd7ca; }
+    .gallery-main img { display: block; width: 100%; height: 100%; min-height: 365px; object-fit: cover; transition: opacity .2s ease, transform .5s ease; }
+    .gallery-main:hover img { transform: scale(1.02); }
+    .gallery-side { display: grid; grid-template-rows: 1fr 1fr; gap: 14px; }
+    .thumb { position: relative; min-height: 170px; overflow: hidden; padding: 0; border: 2px solid transparent; border-radius: 18px; background: #d7d1c4; text-align: left; }
+    .thumb.active { border-color: #b68d4b; box-shadow: 0 0 0 3px rgba(182,141,75,.17); }
+    .thumb img { display: block; width: 100%; height: 100%; min-height: 170px; object-fit: cover; transition: transform .3s ease; }
+    .thumb:hover img { transform: scale(1.06); }
+    .thumb span { position: absolute; left: 9px; bottom: 9px; padding: 5px 8px; border-radius: 7px; color: white; background: rgba(22,37,30,.72); font-size: 10px; }
+    .component-trailer { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 15px; }
+    .component-note { position: relative; padding: 16px 17px 17px; border-radius: 15px; background: #213c31; color: #f8f4e9; overflow: hidden; }
+    .component-note::after { content: ""; position: absolute; right: -18px; top: -28px; width: 82px; height: 82px; border: 1px solid rgba(255,255,255,.14); border-radius: 50%; }
+    .component-note small { display: block; margin-bottom: 7px; color: var(--gold); font-size: 9px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; }
+    .component-note strong { display: block; font-family: Georgia, serif; font-size: 18px; font-weight: 500; line-height: 1.25; }
+    .source-row { display: flex; flex-wrap: wrap; gap: 9px 16px; padding-top: 22px; margin-top: 25px; border-top: 1px solid var(--line); color: #768078; font-size: 11px; }
+    .source-row a { text-decoration: none; border-bottom: 1px solid rgba(92,111,98,.35); }
+    .source-row a:hover { color: #274d3f; border-color: #274d3f; }
+    .section-controls { display: flex; justify-content: space-between; gap: 12px; margin-top: 34px; }
+    .section-controls a { color: #315345; text-decoration: none; font-size: 12px; font-weight: 800; }
+    .section-controls a:hover { text-decoration: underline; }
+    .compare-section { padding: 92px clamp(20px, 6vw, 86px); background: #1a352b; color: #f7f2e8; }
+    .compare-inner { width: min(1180px, 100%); margin: 0 auto; }
+    .compare-section .eyebrow { color: var(--gold); }
+    .compare-section h2 { margin: 17px 0 12px; font-family: Georgia, serif; font-size: clamp(40px, 5vw, 62px); font-weight: 500; letter-spacing: -.035em; }
+    .compare-intro { max-width: 650px; margin-bottom: 30px; color: rgba(247,242,232,.7); font-size: 14px; }
+    .table-wrap { overflow-x: auto; border: 1px solid rgba(255,255,255,.15); border-radius: 18px; }
+    table { width: 100%; border-collapse: collapse; min-width: 690px; }
+    th, td { padding: 16px 17px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(255,255,255,.12); font-size: 12px; }
+    th { color: var(--gold); background: rgba(255,255,255,.05); text-transform: uppercase; letter-spacing: .1em; font-size: 10px; }
+    tr:last-child td { border-bottom: 0; }
+    td:first-child { color: white; font-weight: 800; }
+    td { color: rgba(247,242,232,.78); }
+    .compare-foot { margin: 13px 0 0; color: rgba(247,242,232,.5); font-size: 10px; }
+    .vote-section { padding: 90px clamp(20px, 6vw, 86px) 100px; background: #e8e1d3; }
+    .vote-inner { width: min(1150px, 100%); margin: 0 auto; }
+    .vote-section h2 { margin: 14px 0; font-family: Georgia, serif; font-size: clamp(42px,5vw,64px); font-weight: 500; letter-spacing: -.04em; }
+    .vote-intro { color: #627066; font-size: 14px; }
+    .vote-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 13px; margin-top: 30px; }
+    .vote-card { overflow: hidden; padding: 0; border: 2px solid transparent; border-radius: 18px; text-align: left; background: #fffdf8; box-shadow: 0 10px 27px rgba(26,43,35,.08); transition: .2s ease; }
+    .vote-card:hover { transform: translateY(-4px); }
+    .vote-card.selected { border-color: #b78c46; box-shadow: 0 0 0 4px rgba(183,140,70,.18), 0 12px 28px rgba(26,43,35,.12); }
+    .vote-card img { display: block; width: 100%; height: 150px; object-fit: cover; }
+    .vote-card .vote-copy { padding: 13px 14px 15px; }
+    .vote-card strong { display: block; font-family: Georgia, serif; font-size: 19px; font-weight: 500; }
+    .vote-card small { display: block; margin-top: 4px; color: #758078; font-size: 10px; }
+    .selection-result { min-height: 48px; margin-top: 20px; padding: 13px 16px; border-radius: 13px; border: 1px dashed rgba(36,62,49,.28); color: #54655a; font-size: 13px; }
+    .footer { padding: 27px 20px; color: rgba(255,255,255,.68); background: #142820; text-align: center; font-size: 10px; }
+    .footer strong { color: var(--gold); }
+    .modal { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; padding: 20px; background: rgba(8,18,14,.82); backdrop-filter: blur(8px); }
+    .modal.open { display: grid; }
+    .modal-panel { width: min(900px, 100%); overflow: hidden; border: 1px solid rgba(255,255,255,.16); border-radius: 20px; background: #142820; box-shadow: 0 30px 80px rgba(0,0,0,.4); }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 13px 17px; color: #fff; }
+    .modal-head strong { font-family: Georgia,serif; font-size: 19px; font-weight: 500; }
+    .close-modal { width: 34px; height: 34px; border: 1px solid rgba(255,255,255,.25); border-radius: 50%; color: #fff; background: transparent; font-size: 20px; }
+    .video-frame { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; }
+    .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .modal-foot { display: flex; justify-content: flex-end; padding: 12px 17px 16px; }
+    .modal-foot a { color: var(--gold); font-size: 12px; text-decoration: none; }
+    .modal-foot a:hover { text-decoration: underline; }
+    .image-credit { margin-top: 7px; color: #88948a; font-size: 9px; }
+    @media (max-width: 940px) {
+      .hero-inner, .game-hero { grid-template-columns: 1fr; }
+      .hero { min-height: auto; }
+      .hero-art { min-height: 380px; max-width: 700px; width: 100%; margin: 0 auto; }
+      .game-intro { padding: 0; }
+      .main-photo, .main-photo img { min-height: 380px; }
+      .vote-grid { grid-template-columns: repeat(2,1fr); }
+    }
+    @media (max-width: 650px) {
+      .topbar { padding: 10px 14px; }
+      .brand-name { display: none; }
+      .top-nav { gap: 2px; }
+      .top-nav a { padding: 7px 8px; font-size: 10px; }
+      .progress-wrap { min-width: auto; }
+      .progress-track { width: 38px; }
+      .hero { padding: 58px 20px 65px; }
+      h1 { font-size: 54px; }
+      .hero-art { min-height: 300px; gap: 8px; }
+      .hero-tile span { left: 10px; bottom: 9px; font-size: 15px; }
+      .hero-note { right: -5px; bottom: -20px; font-size: 9px; }
+      .intro-strip { gap: 10px 17px; font-size: 9px; }
+      .game-section { padding: 64px 18px; }
+      .game-head { grid-template-columns: 1fr; align-items: start; gap: 13px; }
+      .experience-tag { justify-self: start; }
+      .main-photo, .main-photo img { min-height: 280px; }
+      .metric { padding: 14px; }
+      .metric-value { font-size: 25px; }
+      .story-grid { grid-template-columns: 1fr; }
+      .story-card.wide { grid-column: auto; }
+      .winter-differences { grid-template-columns: 1fr; }
+      .gallery-header { align-items: start; flex-direction: column; gap: 4px; }
+      .gallery-layout { grid-template-columns: 1fr; }
+      .gallery-main, .gallery-main img { min-height: 270px; }
+      .gallery-side { grid-template-columns: 1fr 1fr; grid-template-rows: 140px; }
+      .thumb, .thumb img { min-height: 140px; }
+      .component-trailer { grid-template-columns: 1fr; }
+      .compare-section, .vote-section { padding: 65px 18px; }
+      .vote-grid { gap: 9px; }
+      .vote-card img { height: 110px; }
+      .vote-card strong { font-size: 16px; }
+      .section-controls { margin-top: 25px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#inicio" aria-label="Volver al inicio"><span class="brand-mark">M</span><span class="brand-name">Mesa de juegos</span></a>
+    <nav class="top-nav" aria-label="Navegación de juegos">
+      <a href="#kingdomino">Kingdomino</a>
+      <a href="#coffee">Coffee Winter</a>
+      <a href="#everdell">Everdell Duo</a>
+      <a href="#tokyo">Tokyo Duel</a>
+    </nav>
+    <div class="progress-wrap" aria-label="Progreso de la presentación"><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div><span class="progress-label" id="progressLabel">01 / 04</span></div>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-inner">
+        <div>
+          <span class="eyebrow">Una invitación a descubrir</span>
+          <h1>¿A qué vamos a jugar?</h1>
+          <p class="hero-copy">Cuatro juegos, cuatro experiencias diferentes. Mira cómo se ven, descubre qué harás en cada partida y encuentra cuál te despierta más ganas de sentarte a la mesa.</p>
+          <div class="hero-actions">
+            <a class="btn btn-gold" href="#kingdomino">Comenzar recorrido <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-outline" href="#comparacion">Ver comparación</a>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="Vista previa de los cuatro juegos">
+          <div class="hero-tile"><img src="https://cf.geekdo-images.com/qHRZ37mh1O5cn4opgdrKFA__imagepage@2x/img/Uy5bxiPfIeH6ChIsE8-DthMpSK8=/fit-in/1800x1200/filters:strip_icc()/pic8458363.jpg" alt="Kingdomino desplegado" onerror="this.src='https://boardgamesapiens.com/cdn/shop/files/Kingdominoplayerarea.webp?v=1705704145&width=1445'"><span>Kingdomino</span></div>
+          <div class="hero-tile"><img src="https://cf.geekdo-images.com/fd-84iotBSB7P_U1IWyw2Q__imagepage@2x/img/0WKO-xj_UlfjiGEFjJ4fopOLNfo=/fit-in/1800x1200/filters:strip_icc()/pic9892920.jpg" alt="Coffee Rush Winter" onerror="this.src='https://imaginaire.com/en/images/COFFEE-RUSH-BASE-GAME-HIVER-ENGLISH__KBGCRW0101EN-3.JPG'"><span>Coffee Rush: Winter</span></div>
+          <div class="hero-tile"><img src="https://cf.geekdo-images.com/81WNMqd3mEOcusJRcc3Klw__original/img/mgnI-KDR734DhFgERhIp4ThoepQ=/0x0/filters:format(jpeg)/pic9793586.jpg" alt="Everdell Duo" onerror="this.src='https://images.tcdn.com.br/img/img_prod/558884/everdell_duo_2_20251024100918_9cf86d22a4e2.jpg'"><span>Everdell Duo</span></div>
+          <div class="hero-tile"><img src="https://cf.geekdo-images.com/8CbqH7owGrSKwj7e0ATcvQ__original/img/wtGzHXiG4JBH6bjNEgnBJnxJOU8=/0x0/filters:format(jpeg)/pic9831041.jpg" alt="King of Tokyo Duel" onerror="this.src='https://www.gaminglib.com/cdn/shop/files/king-of-tokyo-duel-346306.jpg?v=1753954326&width=1200'"><span>King of Tokyo Duel</span></div>
+          <div class="hero-note">4 experiencias por explorar</div>
+        </div>
+      </div>
+    </section>
+    <div class="intro-strip"><span><i></i> Descubrir</span><span><i></i> Imaginar</span><span><i></i> Comparar</span><span><i></i> Elegir</span></div>
+
+    <div id="games"></div>
+
+    <section class="compare-section" id="comparacion">
+      <div class="compare-inner">
+        <span class="eyebrow">Una mirada rápida</span>
+        <h2>Cuatro formas de pasar la tarde</h2>
+        <p class="compare-intro">Los números ayudan a orientarse; la experiencia es lo que termina diferenciando a cada juego. La complejidad es el peso medio que muestra BGG, una valoración comunitaria sobre 5, no una calificación oficial del editor.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Juego</th><th>Duración BGG</th><th>Complejidad BGG</th><th>Tipo de experiencia</th><th>Lo que más destaca</th><th>Desafío principal</th></tr></thead>
+            <tbody>
+              <tr><td>Kingdomino</td><td>15–25 min</td><td>1,24 / 5</td><td>Construcción de un reino</td><td>Encajar paisajes y formar regiones con coronas</td><td>Elegir piezas y dejar espacio para las siguientes</td></tr>
+              <tr><td>Coffee Rush: Winter</td><td>30–40 min</td><td>1,67 / 5</td><td>Atender una cafetería</td><td>Recoger ingredientes y preparar pedidos</td><td>Organizar recorridos mientras se acumulan pedidos</td></tr>
+              <tr><td>Everdell Duo</td><td>30 min</td><td>2,71 / 5</td><td>Construir una ciudad de bosque</td><td>Cartas ilustradas, criaturas y campaña cooperativa</td><td>Combinar cartas, trabajadores y distintos recursos</td></tr>
+              <tr><td>King of Tokyo Duel</td><td>20 min</td><td>2,00 / 5</td><td>Duelo de monstruos</td><td>Dados, poderes y distintas formas de ganar</td><td>Decidir qué resultados conservar y qué estrategia seguir</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="compare-foot">Datos BGG consultados el 9 de diciembre de 2026. Las estimaciones pueden cambiar a medida que la comunidad registra nuevas valoraciones.</p>
+      </div>
+    </section>
+
+    <section class="vote-section" id="elegir">
+      <div class="vote-inner">
+        <span class="eyebrow">La elección es tuya</span>
+        <h2>¿Cuál te gustaría llevar a casa?</h2>
+        <p class="vote-intro">Después de conocerlos, elige el que más te haya llamado la atención. No hay respuesta correcta: lo importante es cuál te provoca más ganas de jugar.</p>
+        <div class="vote-grid" id="voteGrid"></div>
+        <div class="selection-result" id="selectionResult" aria-live="polite">Todavía no has elegido. Puedes cambiar de opinión cuando quieras.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">Una selección para nuestra mesa · <strong>Que la próxima partida sea una buena historia.</strong></footer>
+
+  <div class="modal" id="videoModal" role="dialog" aria-modal="true" aria-label="Video explicativo">
+    <div class="modal-panel">
+      <div class="modal-head"><strong id="modalTitle">Cómo se juega</strong><button class="close-modal" id="closeModal" aria-label="Cerrar video">×</button></div>
+      <div class="video-frame"><iframe id="videoFrame" src="" title="Video explicativo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+      <div class="modal-foot"><a id="openYoutube" href="#" target="_blank" rel="noopener">Abrir en YouTube ↗</a></div>
+    </div>
+  </div>
+
+  <script>
+    // Las imágenes principales son las que seleccionaste. Las siguientes son fotografías adicionales
+    // del mismo juego para completar la galería. Si una imagen falla, el visor prueba la siguiente.
+    const games = [
+      {
+        id: "kingdomino", number: "01", title: "Kingdomino", short: "Kingdomino",
+        tag: "Construye tu propio reino",
+        time: "15–25", weight: 1.24,
+        weightText: "Muy accesible: las reglas son fáciles de entender; el reto está en colocar bien las piezas.",
+        lead: "Un pequeño reino empieza a tomar forma frente a ti: campos, bosques, lagos y montañas que tendrás que unir para crear los territorios más valiosos.",
+        about: "Eres un monarca que quiere ampliar sus tierras. En cada ronda eliges una pieza formada por dos paisajes y la añades a tu reino. La meta es reunir zonas grandes del mismo tipo y conectarlas con coronas, porque esas coronas son las que les dan valor.",
+        how: "En tu turno eliges una pieza de paisaje, la colocas junto a otra zona compatible y luego eliges cuál pieza te gustaría reservar para la siguiente ronda. Esa elección también determina cuándo te tocará jugar después. Al final, cada territorio conectado suma puntos según su tamaño y las coronas que tenga.",
+        best: ["El reino se construye a la vista: cada pieza cambia el aspecto de tu pequeño mapa.", "Las fichas tipo dominó son fáciles de leer y muy satisfactorias de colocar.", "El castillo tridimensional le da presencia física a cada reino.", "Las partidas son ágiles, así que es fácil proponer una revancha."],
+        challenge: "Aunque las reglas son sencillas, el espacio no es infinito. Conviene pensar dónde dejar huecos y qué paisajes intentar conectar. Una pieza puede parecer muy buena, pero quizá no encaje bien en el reino que ya estás formando. Además, las zonas sin coronas no suman puntos.",
+        components: ["48 fichas de paisaje tipo dominó", "4 castillos tridimensionales", "8 pequeñas figuras de rey"],
+        images: [
+          {src:"https://cf.geekdo-images.com/qHRZ37mh1O5cn4opgdrKFA__imagepage@2x/img/Uy5bxiPfIeH6ChIsE8-DthMpSK8=/fit-in/1800x1200/filters:strip_icc()/pic8458363.jpg", label:"La imagen principal", credit:"BoardGameGeek · imagen seleccionada"},
+          {src:"https://images.squarespace-cdn.com/content/v1/53fcd5b1e4b0826cfdf767e2/45b50cf8-c233-44fe-9621-b227afb1afab/Kingdomino.png", label:"El reino sobre la mesa", credit:"Kelleher Bros."},
+          {src:"https://boardgamesapiens.com/cdn/shop/files/Kingdominoplayerarea.webp?v=1705704145&width=1445", label:"Paisajes y coronas", credit:"BoardGame Sapiens"}
+        ],
+        videos: [{label:"Ver cómo se juega", url:"https://www.youtube.com/shorts/vr7RKoY2634"}],
+        bgg:"https://boardgamegeek.com/boardgame/204583/kingdomino",
+        rules:"https://blueorangegames.eu/wp-content/uploads/2020/04/Kingdomino-Free-Sample-EN.pdf",
+        sources:["BoardGameGeek", "Reglamento de Blue Orange"],
+        componentNote:"48 paisajes para construir tu reino", componentDetail:"Losetas de terreno, castillos 3D y figuras de rey"
+      },
+      {
+        id: "coffee", number: "02", title: "Coffee Rush: Winter", short: "Coffee Rush: Winter",
+        tag: "La cafetería está abierta: cada pedido cuenta",
+        time: "30–40", weight: 1.67,
+        weightText: "Complejidad baja a moderada: se entiende la rutina de juego, pero hay que organizarse para no dejar pedidos atrás.",
+        lead: "La cafetería está llena y los clientes esperan sus bebidas. Recorre el tablero, reúne los ingredientes exactos y prepara cada pedido antes de que la fila avance demasiado.",
+        about: "Cada jugador dirige una cafetería. Los clientes van haciendo pedidos de bebidas y tú tienes que conseguir ingredientes, colocarlos en tus tazas y entregar la receta correcta. Los pedidos no esperan para siempre: si se quedan demasiado tiempo sin atender, se convierten en clientes descontentos.",
+        how: "En tu turno mueves a tu barista por el tablero para recoger ingredientes de las casillas por las que pasa. Después repartes esos ingredientes en tus tazas para completar recetas exactas. Cuando entregas un pedido recibes una valoración positiva; si dejas que el pedido se vaya, recibes una penalización. También puedes activar mejoras para ayudarte durante la partida.",
+        best: ["Los ingredientes son fichas físicas y las tazas hacen que preparar cada receta se sienta muy tangible.", "La idea se entiende enseguida: conseguir ingredientes, preparar bebidas y atender clientes.", "Los pedidos que se van acumulando crean momentos de apuro y pequeñas carreras por el tablero.", "La edición Winter añade bebidas de temporada, nuevas mejoras y distintas distribuciones de ingredientes."],
+        challenge: "Hay que pensar en el recorrido del barista y recordar qué ingredientes necesita cada pedido. Mientras avanzas, los pedidos siguen desplazándose y alguno puede convertirse en una penalización si no llegas a tiempo. No es un juego en tiempo real: cada persona juega por turnos, pero el avance de la fila genera presión.",
+        winter: true,
+        winterText: "Winter conserva la idea central del Coffee Rush original, pero añade un tablero modular, recetas de invierno, ingredientes y mejoras nuevas, además de una puntuación ajustada.",
+        winterDifferences: [
+          ["Tablero variable", "Las losetas de ingredientes pueden colocarse al azar en una variante para cambiar los recorridos de cada partida."],
+          ["Bebidas de invierno", "Se amplía el menú con recetas de temporada y aparecen ingredientes como fruta; el hielo tiene forma de muñeco de nieve."],
+          ["Mejoras", "Cada jugador utiliza cuatro de las seis mejoras disponibles para esa partida."],
+          ["Puntuación distinta", "Las valoraciones positivas suman 2 puntos, cada mejora activada suma 5 y cada valoración negativa resta 1." ]
+        ],
+        components: ["90 cartas de pedidos", "102 fichas de ingredientes y 12 tazas", "24 mejoras y 16 losetas de ingredientes"],
+        images: [
+          {src:"https://cf.geekdo-images.com/fd-84iotBSB7P_U1IWyw2Q__imagepage@2x/img/0WKO-xj_UlfjiGEFjJ4fopOLNfo=/fit-in/1800x1200/filters:strip_icc()/pic9892920.jpg", label:"La imagen principal", credit:"BoardGameGeek · imagen seleccionada"},
+          {src:"https://imaginaire.com/en/images/COFFEE-RUSH-BASE-GAME-HIVER-ENGLISH__KBGCRW0101EN-3.JPG", label:"Ingredientes y tablero Winter", credit:"Imaginaire"},
+          {src:"https://static.wixstatic.com/media/9f6bef_bfbf3dd7b5d64be196ea85bee6b52b32~mv2.png/v1/fill/w_1000%2Ch_667%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01/9f6bef_bfbf3dd7b5d64be196ea85bee6b52b32~mv2.png", label:"El contenido de la caja", credit:"Sin Manual Boardgames"}
+        ],
+        videos: [
+          {label:"Ver cómo se juega · Winter", url:"https://www.youtube.com/shorts/F7NHjf-wobs"},
+          {label:"Ver explicación del juego base", url:"https://www.youtube.com/shorts/tk_aUfYlLUQ", secondary:true}
+        ],
+        bgg:"https://boardgamegeek.com/boardgame/462564/coffee-rush-winter",
+        rules:"https://cdnfile.koreaboardgames.com/_data/QR/Rules_EN/Coffee_Rush_Winter_rulebook_EN_web.pdf",
+        official:"https://store.asmodee.com/collections/new-releasess/products/coffee-rush-winter",
+        sources:["BoardGameGeek", "Reglamento oficial de Coffee Rush: Winter", "Asmodee / Korea Boardgames"],
+        componentNote:"Una cafetería llena de pequeños detalles", componentDetail:"Tazas, ingredientes, pedidos, mejoras y figuras de barista"
+      },
+      {
+        id: "everdell", number: "03", title: "Everdell Duo", short: "Everdell Duo",
+        tag: "Una ciudad de bosque construida entre los dos",
+        time: "30", weight: 2.71,
+        weightText: "Complejidad media: las acciones básicas se entienden, pero las cartas, los recursos y sus combinaciones requieren más atención.",
+        lead: "En un valle encantador, criaturas y construcciones se reúnen para dar vida a una ciudad. Cada carta que añades cuenta una pequeña parte de la historia de ese lugar.",
+        about: "Everdell Duo te invita a crear una ciudad habitada por animales del bosque. Para hacerla crecer, reúnes materiales, envías trabajadores a distintos lugares y juegas cartas de criaturas y construcciones. Puedes enfrentarte en una partida competitiva o colaborar para construir una sola ciudad.",
+        how: "En cada turno eliges una acción: enviar uno de tus trabajadores a un lugar para conseguir materiales o activar algo, jugar una carta en la ciudad o tomar cartas para tener más opciones. Luego utilizas los materiales para incorporar nuevas criaturas y edificios. En la campaña cooperativa, ambos aportan a una misma ciudad e intentan cumplir los objetivos de cada capítulo.",
+        best: ["Tiene una presentación visual muy cuidada: ilustraciones de bosques, criaturas y edificios.", "La ciudad va creciendo carta a carta y se convierte en un pequeño cuadro compartido.", "Incluye trabajadores de madera, recursos de distintos materiales, fichas y un tablero de doble cara.", "Tiene una campaña cooperativa de 15 capítulos, además de partidas competitivas y otros desafíos."],
+        challenge: "Es el juego con más cosas que recordar de esta selección. Hay varios recursos diferentes y muchas cartas con efectos propios; algunas combinan muy bien con otras, así que puede aparecer la tentación de analizar demasiadas posibilidades. La campaña permite compartir una ciudad y sus objetivos, pero no elimina la cantidad de cartas y decisiones que ofrece el juego.",
+        campaignNote: "La campaña cooperativa tiene 15 capítulos con metas y restricciones particulares. No es simplemente un tutorial que enseñe una regla nueva en cada paso: cada capítulo plantea un reto para superar juntos.",
+        components: ["107 cartas entre criaturas, construcciones y cartas cooperativas", "Trabajadores de madera y recursos de cuatro tipos", "Tablero de doble cara, fichas de eventos y libro de campaña"],
+        images: [
+          {src:"https://cf.geekdo-images.com/81WNMqd3mEOcusJRcc3Klw__original/img/mgnI-KDR734DhFgERhIp4ThoepQ=/0x0/filters:format(jpeg)/pic9793586.jpg", label:"La imagen principal", credit:"BoardGameGeek · imagen seleccionada"},
+          {src:"https://images.tcdn.com.br/img/img_prod/558884/everdell_duo_2_20251024100918_9cf86d22a4e2.jpg", label:"La ciudad y sus recursos", credit:"Place Games"},
+          {src:"https://cdn.shoplightspeed.com/shops/636231/files/69887540/1652x1652x2/tabletop-tycoon-everdell-duo.jpg", label:"Cartas y materiales", credit:"Labyrinth Games"}
+        ],
+        videos: [{label:"Ver cómo se juega", url:"https://www.youtube.com/shorts/1LgIypT6pWM"}],
+        bgg:"https://boardgamegeek.com/boardgame/425005/everdell-duo",
+        rules:"https://desktopgames.com.ua/games/8869/everdell_duo_rules_eng_compresse.pdf",
+        sources:["BoardGameGeek", "Reglamento de Everdell Duo"],
+        componentNote:"Una ciudad llena de vida", componentDetail:"Cartas ilustradas, trabajadores de madera y recursos de colores"
+      },
+      {
+        id: "tokyo", number: "04", title: "King of Tokyo Duel", short: "King of Tokyo Duel",
+        tag: "Dos monstruos, un Tokio y varias formas de ganar",
+        time: "20", weight: 2.00,
+        weightText: "Complejidad moderada-baja: el turno gira alrededor de lanzar dados, elegir resultados y aprovechar poderes.",
+        lead: "Dos monstruos se enfrentan por el control de Tokio. Los dados pueden darte fuerza, energía o fama; cada lanzamiento abre una oportunidad para golpear, resistir o acercarte a la victoria.",
+        about: "Elige un monstruo y prepárate para un duelo directo. Quieres derrotar a tu rival o ganarte al público y convertirte en la criatura más temida de la ciudad. No hay una sola manera de vencer: puedes imponerte por fuerza o dominar los marcadores de la partida.",
+        how: "En tu turno lanzas los dados y puedes volver a tirar los que no te convenzan, hasta tres lanzamientos en total. Los símbolos permiten atacar, recuperar vida, conseguir energía o mover los marcadores de fama y destrucción hacia tu lado. La energía sirve para conseguir cartas de poder que cambian tus posibilidades.",
+        best: ["Los dados grandes y las ilustraciones de monstruos hacen que la partida se vea y se sienta como un enfrentamiento.", "Los turnos son ágiles: lanzar, decidir qué conservar y resolver tus resultados.", "Las cartas de poder añaden habilidades y giros distintos entre partidas.", "Hay varias formas de ganar, así que no todo depende de atacar sin parar."],
+        challenge: "Los dados introducen bastante azar: a veces no saldrán los símbolos que esperabas. También hay que decidir si conviene atacar, curarse, reunir energía o avanzar en los marcadores. Las cartas de poder añaden efectos que tendrás que leer y aprovechar. Además, es un duelo directo: las acciones de cada uno afectan constantemente al otro.",
+        components: ["8 dados especiales y 6 tableros de monstruo", "50 cartas de poder", "Tablero de Tokio, marcadores de fama, destrucción y vida"],
+        images: [
+          {src:"https://cf.geekdo-images.com/8CbqH7owGrSKwj7e0ATcvQ__original/img/wtGzHXiG4JBH6bjNEgnBJnxJOU8=/0x0/filters:format(jpeg)/pic9831041.jpg", label:"La imagen principal", credit:"BoardGameGeek · imagen seleccionada"},
+          {src:"https://www.gaminglib.com/cdn/shop/files/king-of-tokyo-duel-346306.jpg?v=1753954326&width=1200", label:"El duelo desplegado", credit:"Gaming Library"},
+          {src:"https://cdn1.philibertnet.com/679965/king-of-tokyo-duel-3701551702746.jpg", label:"Dados, cartas y monstruos", credit:"Philibert"}
+        ],
+        videos: [{label:"Ver cómo se juega", url:"https://www.youtube.com/shorts/WP7yxyig5_Q"}],
+        bgg:"https://boardgamegeek.com/boardgame/422484/king-of-tokyo-duel",
+        rules:"https://iellogames.com/games/king-of-tokyo-duel/",
+        sources:["BoardGameGeek", "IELLO · página y reglamento oficial"],
+        componentNote:"Un duelo de monstruos en Tokio", componentDetail:"Dados especiales, tableros de monstruo y cartas de poder"
+      }
+    ];
+
+    const gamesRoot = document.getElementById('games');
+    const videoModal = document.getElementById('videoModal');
+    const videoFrame = document.getElementById('videoFrame');
+    const modalTitle = document.getElementById('modalTitle');
+    const openYoutube = document.getElementById('openYoutube');
+
+    function videoId(url) {
+      const match = url.match(/(?:shorts\/|youtu\.be\/|v=)([A-Za-z0-9_-]{6,})/);
+      return match ? match[1] : '';
+    }
+    function openVideo(title, url) {
+      const id = videoId(url);
+      modalTitle.textContent = title;
+      openYoutube.href = url;
+      videoFrame.src = id ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` : '';
+      videoModal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeVideo() {
+      videoModal.classList.remove('open');
+      videoFrame.src = '';
+      document.body.style.overflow = '';
+    }
+    document.getElementById('closeModal').addEventListener('click', closeVideo);
+    videoModal.addEventListener('click', e => { if (e.target === videoModal) closeVideo(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeVideo(); });
+
+    function makeImage(img, list, startIndex, fallbackLabel) {
+      let index = startIndex;
+      img.onerror = function () {
+        index += 1;
+        if (index < list.length) {
+          this.src = list[index].src;
+        } else {
+          this.style.display = 'none';
+          const fallback = this.parentElement.querySelector('.photo-fallback');
+          if (fallback) fallback.style.display = 'grid';
+        }
+      };
+      img.src = list[index].src;
+      img.alt = `${fallbackLabel} — ${list[index].label}`;
+    }
+
+    function renderGame(game, index) {
+      const section = document.createElement('section');
+      section.className = 'game-section';
+      section.id = game.id;
+      const dots = Array.from({length:5}, (_,i)=>`<span class="${i < Math.max(1,Math.round(game.weight)) ? 'on' : ''}"></span>`).join('');
+      const imageItems = game.images.map((im,i)=>`
+        <button class="thumb ${i===0?'active':''}" type="button" data-image-index="${i}" aria-label="Ver imagen: ${im.label}">
+          <img src="${im.src}" alt="${im.label}" loading="lazy" onerror="this.style.opacity='.15'; this.parentElement.style.background='linear-gradient(135deg,#d8d0c0,#a6b4a5)'" />
+          <span>${im.label}</span>
+        </button>`).join('');
+      const videoButtons = game.videos.map((v,i)=>`<button class="video-btn ${v.secondary?'secondary':''}" type="button" data-video-index="${i}"><span aria-hidden="true">▶</span>${v.label}</button>`).join('');
+      const bestList = game.best.map(x=>`<li>${x}</li>`).join('');
+      const winterBlock = game.winter ? `
+        <div class="story-card wide">
+          <h3><span class="icon">❄</span>¿Qué aporta la edición Winter?</h3>
+          <p>${game.winterText}</p>
+          <div class="winter-differences">${game.winterDifferences.map(x=>`<div><strong>${x[0]}</strong>${x[1]}</div>`).join('')}</div>
+          <p class="image-credit" style="margin-top:12px">Nota: el reglamento confirma los cambios de tablero, ingredientes, mejoras y puntuación. No detalla un listado de cartas concretas que hayan sido reequilibradas, así que no se atribuyen cambios específicos a cartas individuales.</p>
+        </div>` : '';
+      const campaignBlock = game.campaignNote ? `<div class="story-card wide"><h3><span class="icon">✦</span>La campaña cooperativa</h3><p>${game.campaignNote}</p></div>` : '';
+      const sources = [`<a href="${game.bgg}" target="_blank" rel="noopener">Ficha de BoardGameGeek ↗</a>`, `<a href="${game.rules}" target="_blank" rel="noopener">${game.id==='tokyo'?'Página oficial y reglamento':'Reglamento / reglas'} ↗</a>`];
+      if (game.official) sources.push(`<a href="${game.official}" target="_blank" rel="noopener">Ficha editorial ↗</a>`);
+      section.innerHTML = `
+        <div class="section-inner">
+          <div class="game-head">
+            <div><span class="game-number">${game.number} / 04 · Descubre el juego</span><h2>${game.title}</h2></div>
+            <div class="experience-tag">${game.tag}</div>
+          </div>
+          <div class="game-hero">
+            <figure class="main-photo">
+              <img class="hero-game-img" src="${game.images[0].src}" alt="${game.title}: imagen principal" loading="lazy" />
+              <div class="photo-fallback">${game.title}<br><small>Imagen no disponible</small></div>
+              <figcaption class="photo-caption">${game.images[0].label}</figcaption>
+            </figure>
+            <div class="game-intro">
+              <p class="lead">${game.lead}</p>
+              <div>
+                <div class="metric-row">
+                  <div class="metric"><span class="metric-label">Duración · BGG</span><strong class="metric-value">${game.time}<small style="font: 13px Inter,sans-serif"> min</small></strong><span class="metric-sub">Tiempo estimado por partida</span></div>
+                  <div class="metric"><span class="metric-label">Complejidad · BGG</span><strong class="metric-value">${game.weight.toFixed(2)}<small style="font: 13px Inter,sans-serif"> / 5</small></strong><div class="weightbar" aria-label="${game.weight} de 5">${dots}</div></div>
+                </div>
+                <p class="metric-explain">${game.weightText}</p>
+                <div class="video-actions" style="margin-top:18px">${videoButtons}</div>
+              </div>
+            </div>
+          </div>
+          <div class="story-grid">
+            <article class="story-card"><h3><span class="icon">✦</span>¿De qué trata?</h3><p>${game.about}</p></article>
+            <article class="story-card"><h3><span class="icon">↗</span>¿Qué harás en una partida?</h3><p>${game.how}</p></article>
+            <article class="story-card"><h3><span class="icon">★</span>Lo mejor del juego</h3><ul>${bestList}</ul></article>
+            <article class="story-card challenge"><h3><span class="icon">◈</span>Sus desafíos</h3><p>${game.challenge}</p></article>
+            ${winterBlock}${campaignBlock}
+          </div>
+          <div class="gallery-block">
+            <div class="gallery-header"><h3>Un vistazo a sus componentes</h3><p>Explora las imágenes y acércate a cómo se ve desplegado en la mesa.</p></div>
+            <div class="gallery-layout">
+              <figure class="gallery-main"><img class="gallery-current" src="${game.images[0].src}" alt="${game.title} — ${game.images[0].label}" loading="lazy" /><div class="photo-fallback">${game.title}<br><small>Imagen no disponible</small></div><figcaption class="photo-caption gallery-caption">${game.images[0].label}</figcaption></figure>
+              <div class="gallery-side">${imageItems}</div>
+            </div>
+            <div class="component-trailer">
+              ${game.components.map((c,i)=>`<div class="component-note"><small>En la caja · 0${i+1}</small><strong>${c}</strong></div>`).join('')}
+            </div>
+            <p class="image-credit">Fotografías adicionales: ${game.images.slice(1).map(im=>`<a href="${im.src}" target="_blank" rel="noopener">${im.credit}</a>`).join(' · ')}.</p>
+          </div>
+          <div class="source-row"><strong>Para consultar:</strong> ${sources.join(' ')}</div>
+          <div class="section-controls"><a href="${index===0?'#inicio':'#'+games[index-1].id}">${index===0?'↑ Volver a portada':'← Juego anterior'}</a><a href="${index===games.length-1?'#comparacion':'#'+games[index+1].id}">${index===games.length-1?'Ir a la comparación →':'Siguiente juego →'}</a></div>
+        </div>`;
+      gamesRoot.appendChild(section);
+
+      const mainImg = section.querySelector('.hero-game-img');
+      makeImage(mainImg, game.images, 0, game.title);
+      const galleryImg = section.querySelector('.gallery-current');
+      makeImage(galleryImg, game.images, 0, game.title);
+      section.querySelectorAll('.thumb').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.imageIndex);
+          section.querySelectorAll('.thumb').forEach(b=>b.classList.remove('active'));
+          btn.classList.add('active');
+          const img = section.querySelector('.gallery-current');
+          const caption = section.querySelector('.gallery-caption');
+          img.style.opacity = '0';
+          setTimeout(() => {
+            img.style.display = 'block';
+            section.querySelector('.gallery-main .photo-fallback').style.display='none';
+            makeImage(img, game.images, i, game.title);
+            caption.textContent = game.images[i].label;
+            img.style.opacity = '1';
+          }, 120);
+        });
+      });
+      section.querySelectorAll('.video-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const v = game.videos[Number(btn.dataset.videoIndex)];
+          openVideo(`${game.title} · ${v.label}`, v.url);
+        });
+      });
+    }
+
+    games.forEach(renderGame);
+
+    const voteGrid = document.getElementById('voteGrid');
+    games.forEach(game => {
+      const card = document.createElement('button');
+      card.type = 'button'; card.className = 'vote-card'; card.dataset.id = game.id;
+      card.innerHTML = `<img src="${game.images[0].src}" alt="${game.title}" loading="lazy"><div class="vote-copy"><strong>${game.short}</strong><small>${game.tag}</small></div>`;
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.vote-card').forEach(c=>c.classList.remove('selected'));
+        card.classList.add('selected');
+        document.getElementById('selectionResult').textContent = `Tu elección: ${game.title}. ¡Que empiece la próxima partida!`;
+      });
+      voteGrid.appendChild(card);
+    });
+
+    const sections = [...games.map(g=>document.getElementById(g.id)), document.getElementById('comparacion'), document.getElementById('elegir')];
+    const navLinks = [...document.querySelectorAll('.top-nav a')];
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          navLinks.forEach(a=>a.classList.toggle('active', a.getAttribute('href')===`#${id}`));
+          const gameIndex = games.findIndex(g=>g.id===id);
+          if (gameIndex>=0) {
+            document.getElementById('progressLabel').textContent = `0${gameIndex+1} / 04`;
+            document.getElementById('progressFill').style.width = `${(gameIndex+1)*25}%`;
+          } else if (id==='comparacion' || id==='elegir') {
+            document.getElementById('progressLabel').textContent = '04 / 04';
+            document.getElementById('progressFill').style.width = '100%';
+          }
+        }
+      });
+    }, {rootMargin:'-30% 0px -55% 0px'});
+    sections.forEach(s=>s && observer.observe(s));
+  </script>
+</body>
+</html>
